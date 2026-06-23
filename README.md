@@ -54,6 +54,17 @@ vercel        # preview
 vercel --prod # producción
 ```
 
+## Etiquetas QR por especie 🏷️
+
+Cada especie tiene un `id` único y su ficha es accesible por URL: `…/especies?id=7` abre directamente esa especie. Sobre eso se arma un sistema de carteles QR para el predio:
+
+1. Entrá a **`/etiquetas`** (también enlazado al pie de la página de Especies).
+2. Confirmá el **dominio** (se autocompleta con el dominio donde está publicado el sitio).
+3. Filtrá por sector si querés imprimir tanda por tanda.
+4. **Imprimir** → una etiqueta por especie (logo + nombre + QR). Recomendado plastificarlas y clavarlas junto a cada árbol.
+
+Quien escanea el QR llega a la ficha de esa especie (foto, origen, ubicación, floración y copla). La librería de QR se carga desde unpkg (ya permitido por la CSP) y genera SVG nítido; si no cargara, usa un servicio de imagen como respaldo.
+
 ## Conexión opcional con Supabase
 
 El formulario de contacto está preparado. Cuando quieras activarlo:

@@ -46,7 +46,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (document.getElementById('speciesGrid')) initSpeciesGallery();
     if (document.getElementById('quickStats')) renderQuickStats();
     if (document.getElementById('treeModal')) initModalBindings();
+
+    // Deep-link: si la URL trae ?id=N (lo usan los QR), abrir esa ficha
+    if (document.getElementById('treeModal')) openSpeciesFromUrl();
 });
+
+// Abre la ficha indicada en la URL (?id=N). Usado por los QR de cada árbol.
+function openSpeciesFromUrl() {
+    const id = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
+    if (!isNaN(id) && allTrees.some(t => t.id === id)) {
+        showTreeDetail(id);
+    }
+}
 
 // ========================================
 // Carga de datos
@@ -521,16 +532,34 @@ function showTreeDetail(id) {
     `;
 
     modal.classList.add('active');
+
+    // Reflejar la especie en la URL: la hace compartible y es lo que apuntan los QR
+    setUrlId(id);
+}
+
+function setUrlId(id) {
+    try {
+        const url = new URL(window.location.href);
+        if (id == null) url.searchParams.delete('id');
+        else url.searchParams.set('id', id);
+        history.replaceState({ treeId: id ?? null }, '', url);
+    } catch (e) { /* navegadores sin History API */ }
+}
+
+function closeModal() {
+    const modal = document.getElementById('treeModal');
+    if (modal) modal.classList.remove('active');
+    setUrlId(null);
 }
 
 function initModalBindings() {
     const modal = document.getElementById('treeModal');
-    modal.querySelector('.modal-close').addEventListener('click', () => modal.classList.remove('active'));
+    modal.querySelector('.modal-close').addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.remove('active');
+        if (e.target === modal) closeModal();
     });
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') modal.classList.remove('active');
+        if (e.key === 'Escape') closeModal();
     });
 }
 
